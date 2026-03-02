@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: #fff;
+            padding: 16px 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background: #1890ff;
+            color: #fff;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #40a9ff;
+        }
+        
+        .btn-success {
+            background: #52c41a;
+            color: #fff;
+        }
+        
+        .btn-success:hover:not(:disabled) {
+            background: #73d13d;
+        }
+        
+        .btn-default {
+            background: #fff;
+            border: 1px solid #d9d9d9;
+            color: #333;
+        }
+        
+        .btn-default:hover:not(:disabled) {
+            border-color: #40a9ff;
+            color: #40a9ff;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .status-pending {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+        
+        .status-resolved {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .loading-text {
+            color: #1890ff;
+        }
+        
+        .processing-text {
+            color: #52c41a;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 48px;
+            color: #999;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .suggestion-content {
+            flex: 1;
+        }
+        
+        .suggestion-title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .suggestion-desc {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .suggestion-meta {
+            color: #999;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        .suggestion-actions {
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 游戏平台管理后台</h1>
+        <button class="btn btn-primary" id="refreshBtn" onclick="refreshData()">
+            <span class="btn-text">刷新</span>
+        </button>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">用户建议列表</h2>
+                <span id="countText">共 0 条建议</span>
+            </div>
+            
+            <div id="suggestionList">
+                <div class="suggestion-item">
+                    <div class="suggestion-content">
+                        <div class="suggestion-title">建议增加更多游戏类型</div>
+                        <div class="suggestion-desc">希望能添加一些新的益智类游戏</div>
+                        <div class="suggestion-meta">用户: testuser | 2026-03-01 10:30</div>
+                    </div>
+                    <div class="suggestion-actions">
+                        <button class="btn btn-success" onclick="adoptSuggestion(this, 1)">
+                            <span class="btn-text">采纳</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="suggestion-item">
+                    <div class="suggestion-content">
+                        <div class="suggestion-title">希望增加签到奖励</div>
+                        <div class="suggestion-desc">每日签到能获得更多金币就好了</div>
+                        <div class="suggestion-meta">用户: player1 | 2026-03-01 14:20</div>
+                    </div>
+                    <div class="suggestion-actions">
+                        <button class="btn btn-success" onclick="adoptSuggestion(this, 2)">
+                            <span class="btn-text">采纳</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="suggestion-item">
+                    <div class="suggestion-content">
+                        <div class="suggestion-title">优化界面加载速度</div>
+                        <div class="suggestion-desc">大厅页面加载有点慢</div>
+                        <div class="suggestion-meta">用户: gamer2026 | 2026-03-02 09:15</div>
+                    </div>
+                    <div class="suggestion-actions">
+                        <button class="btn btn-success" onclick="adoptSuggestion(this, 3)">
+                            <span class="btn-text">采纳</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="loadingIndicator" class="empty" style="display: none;">
+                加载中...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 刷新按钮点击处理
+        function refreshData() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const suggestionList = document.getElementById('suggestionList');
+            
+            // 显示加载状态
+            refreshBtn.disabled = true;
+            refreshBtn.querySelector('.btn-text').textContent = '加载中...';
+            refreshBtn.classList.add('loading-text');
+            
+            // 显示加载指示器
+            suggestionList.style.display = 'none';
+            loadingIndicator.style.display = 'block';
+            
+            // 模拟异步请求（2秒后恢复）
+            setTimeout(() => {
+                // 恢复按钮状态
+                refreshBtn.disabled = false;
+                refreshBtn.querySelector('.btn-text').textContent = '刷新';
+                refreshBtn.classList.remove('loading-text');
+                
+                // 显示列表
+                suggestionList.style.display = 'block';
+                loadingIndicator.style.display = 'none';
+                
+                // 模拟刷新成功
+                console.log('数据刷新成功');
+            }, 2000);
+        }
+        
+        // 采纳按钮点击处理
+        function adoptSuggestion(btn, id) {
+            const btnText = btn.querySelector('.btn-text');
+            
+            // 显示处理状态
+            btn.disabled = true;
+            btnText.textContent = '处理中...';
+            btn.classList.add('processing-text');
+            
+            // 模拟异步请求（1.5秒后恢复）
+            setTimeout(() => {
+                // 恢复按钮状态
+                btn.disabled = false;
+                btnText.textContent = '已采纳';
+                btn.classList.remove('processing-text');
+                
+                // 模拟采纳成功
+                console.log('建议 ' + id + ' 已采纳');
+                
+                // 可选：隐藏已采纳的项目
+                setTimeout(() => {
+                    const item = btn.closest('.suggestion-item');
+                    item.style.opacity = '0.5';
+                }, 300);
+            }, 1500);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新建议数量
+            const count = document.querySelectorAll('.suggestion-item').length;
+            document.getElementById('countText').textContent = '共 ' + count + ' 条建议';
+        });
+    </script>
+</body>
+</html>
