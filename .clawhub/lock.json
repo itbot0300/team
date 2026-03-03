@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "skills": {
+    "tavily-search": {
+      "version": "1.0.0",
+      "installedAt": 1772079916050
+    },
+    "summarize": {
+      "version": "1.0.0",
+      "installedAt": 1772079937657
+    },
+    "agent-browser": {
+      "version": "0.2.0",
+      "installedAt": 1772079960472
+    },
+    "find-skills": {
+      "version": "0.1.0",
+      "installedAt": 1772079969997
+    },
+    "github": {
+      "version": "1.0.0",
+      "installedAt": 1772079980745
+    },
+    "obsidian": {
+      "version": "1.0.0",
+      "installedAt": 1772080026410
+    },
+    "notion": {
+      "version": "1.0.0",
+      "installedAt": 1772080043277
+    },
+    "weather": {
+      "version": "1.0.0",
+      "installedAt": 1772080089627
+    },
+    "capability-evolver": {
+      "version": "1.20.4",
+      "installedAt": 1772377568517
+    }
+  }
+}

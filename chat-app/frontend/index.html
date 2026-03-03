@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        /* 容器 */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        /* 头部 */
+        .header {
+            background: #1890ff;
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* 登录/注册页 */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .auth-box {
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .auth-box .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .auth-box .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .auth-box .tab.active {
+            color: #1890ff;
+            border-bottom: 2px solid #1890ff;
+            margin-bottom: -2px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1890ff;
+        }
+        
+        .form-group .error {
+            color: #ff4d4f;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .form-group .success {
+            color: #52c41a;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #1890ff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #40a9ff;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* 主界面 */
+        .main-container {
+            display: none;
+            height: calc(100vh - 60px);
+        }
+        
+        .main-container.active {
+            display: flex;
+        }
+        
+        /* 左侧用户列表 */
+        .user-list {
+            width: 300px;
+            border-right: 1px solid #eee;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        
+        .user-list .search-box {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-list .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .user-list h3 {
+            padding: 15px;
+            font-size: 14px;
+            color: #999;
+            font-weight: normal;
+        }
+        
+        .user-item {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        
+        .user-item:hover {
+            background: #f5f5f5;
+        }
+        
+        .user-item.active {
+            background: #e6f7ff;
+        }
+        
+        .user-item .avatar {
+            width: 40px;
+            height: 40px;
+            background: #1890ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+        }
+        
+        .user-item .info {
+            flex: 1;
+        }
+        
+        .user-item .username {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .user-item .last-message {
+            font-size: 12px;
+            color: #999;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* 右侧聊天区 */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+        }
+        
+        .chat-area .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            font-weight: 500;
+        }
+        
+        .chat-area .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message.sent {
+            flex-direction: row-reverse;
+        }
+        
+        .message .avatar {
+            width: 36px;
+            height: 36px;
+            background: #1890ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .message.sent .avatar {
+            background: #52c41a;
+        }
+        
+        .message .bubble {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .message.sent .bubble {
+            background: #1890ff;
+            color: #fff;
+        }
+        
+        .message .time {
+            font-size: 10px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .message.sent .time {
+            color: rgba(255,255,255,0.7);
+            text-align: right;
+        }
+        
+        .chat-area .input-area {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-area .input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .chat-area .input-area input:focus {
+            outline: none;
+            border-color: #1890ff;
+        }
+        
+        .chat-area .input-area .send-btn {
+            width: auto;
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            background: #f9f9f9;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .user-list {
+                width: 80px;
+            }
+            
+            .user-item .info {
+                display: none;
+            }
+            
+            .user-item {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .user-list {
+                width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录/注册页面 -->
+    <div class="auth-container" id="authPage">
+        <div class="auth-box">
+            <h2>聊天应用</h2>
+            <div class="tabs">
+                <div class="tab active" data-tab="login">登录</div>
+                <div class="tab" data-tab="register">注册</div>
+            </div>
+            
+            <!-- 登录表单 -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" name="username" required placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" required placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <div class="error" id="loginError"></div>
+                </div>
+                <button type="submit" class="btn">登录</button>
+            </form>
+            
+            <!-- 注册表单 -->
+            <form id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" name="username" required placeholder="请输入用户名" minlength="3">
+                    <div class="error" id="usernameError"></div>
+                    <div class="success" id="usernameSuccess"></div>
+                </div>
+                <div class="form-group">
+                    <label>昵称（可选）</label>
+                    <input type="text" name="nickname" placeholder="请输入昵称">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" name="password" required placeholder="请输入密码" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <input type="password" name="confirmPassword" required placeholder="请再次输入密码">
+                    <div class="error" id="registerError"></div>
+                </div>
+                <button type="submit" class="btn">注册</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 主界面 -->
+    <div class="container" id="mainPage" style="display: none;">
+        <div class="header">
+            <h1>💬 聊天应用</h1>
+            <div class="user-info">
+                <span id="currentUser"></span>
+                <button class="logout-btn" id="logoutBtn">退出</button>
+            </div>
+        </div>
+        
+        <div class="main-container" id="mainContainer">
+            <!-- 用户列表 -->
+            <div class="user-list">
+                <div class="search-box">
+                    <input type="text" id="userSearch" placeholder="搜索用户...">
+                </div>
+                <h3>联系人</h3>
+                <div id="userList"></div>
+            </div>
+            
+            <!-- 聊天区域 -->
+            <div class="chat-area">
+                <div class="chat-header" id="chatHeader">选择联系人开始聊天</div>
+                <div class="messages" id="messages"></div>
+                <div class="empty-state" id="emptyState">请选择一位联系人开始聊天</div>
+                <div class="input-area" id="inputArea" style="display: none;">
+                    <input type="text" id="messageInput" placeholder="输入消息...">
+                    <button class="btn send-btn" id="sendBtn">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 全局状态
+        let currentUser = null;
+        let currentChatUser = null;
+        let users = [];
+        
+        // DOM 元素
+        const authPage = document.getElementById('authPage');
+        const mainPage = document.getElementById('mainPage');
+        const mainContainer = document.getElementById('mainContainer');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const tabs = document.querySelectorAll('.tab');
+        
+        // 检查登录状态
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/me');
+                const data = await res.json();
+                if (data.authenticated) {
+                    currentUser = data.user;
+                    showMainPage();
+                }
+            } catch (e) {
+                console.log('未登录');
+            }
+        }
+        
+        // 显示主页面
+        function showMainPage() {
+            authPage.style.display = 'none';
+            mainPage.style.display = 'block';
+            document.getElementById('currentUser').textContent = currentUser.nickname || currentUser.username;
+            loadUsers();
+        }
+        
+        // 加载用户列表
+        async function loadUsers(keyword = '') {
+            try {
+                const url = keyword ? `/api/users?keyword=${encodeURIComponent(keyword)}` : '/api/users';
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.success) {
+                    users = data.users;
+                    renderUserList();
+                }
+            } catch (e) {
+                console.error('加载用户失败:', e);
+            }
+        }
+        
+        // 渲染用户列表
+        function renderUserList() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = users.map(user => `
+                <div class="user-item" data-id="${user.id}" onclick="selectUser(${user.id})">
+                    <div class="avatar">${(user.nickname || user.username).charAt(0).toUpperCase()}</div>
+                    <div class="info">
+                        <div class="username">${user.nickname || user.username}</div>
+                        <div class="last-message">@${user.username}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 选择用户聊天
+        async function selectUser(userId) {
+            currentChatUser = users.find(u => u.id === userId);
+            if (!currentChatUser) return;
+            
+            // 更新选中状态
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.classList.toggle('active', parseInt(item.dataset.id) === userId);
+            });
+            
+            // 显示聊天界面
+            document.getElementById('chatHeader').textContent = currentChatUser.nickname || currentChatUser.username;
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('inputArea').style.display = 'flex';
+            document.getElementById('messages').style.display = 'block';
+            
+            // 加载消息
+            await loadMessages(userId);
+        }
+        
+        // 加载消息
+        async function loadMessages(userId) {
+            try {
+                const res = await fetch(`/api/messages/${userId}`);
+                const data = await res.json();
+                if (data.success) {
+                    renderMessages(data.messages);
+                }
+            } catch (e) {
+                console.error('加载消息失败:', e);
+            }
+        }
+        
+        // 渲染消息
+        function renderMessages(messages) {
+            const messagesEl = document.getElementById('messages');
+            messagesEl.innerHTML = messages.map(msg => {
+                const isSent = msg.sender_id === currentUser.id;
+                const time = new Date(msg.created_at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+                return `
+                    <div class="message ${isSent ? 'sent' : ''}">
+                        <div class="avatar">${isSent ? '我' : (currentChatUser.nickname || currentChatUser.username).charAt(0)}</div>
+                        <div class="bubble">
+                            <div>${escapeHtml(msg.content)}</div>
+                            <div class="time">${time}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 滚动到底部
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        
+        // 发送消息
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+            if (!content || !currentChatUser) return;
+            
+            try {
+                const res = await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        receiver_id: currentChatUser.id,
+                        content: content
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    input.value = '';
+                    await loadMessages(currentChatUser.id);
+                }
+            } catch (e) {
+                console.error('发送失败:', e);
+            }
+        }
+        
+        // HTML 转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Tab 切换
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                if (tabName === 'login') {
+                    loginForm.style.display = 'block';
+                    registerForm.style.display = 'none';
+                } else {
+                    loginForm.style.display = 'none';
+                    registerForm.style.display = 'block';
+                }
+            });
+        });
+        
+        // 登录
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(loginForm);
+            const username = formData.get('username');
+            const password = formData.get('password');
+            
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    showMainPage();
+                } else {
+                    document.getElementById('loginError').textContent = data.message;
+                }
+            } catch (e) {
+                document.getElementById('loginError').textContent = '登录失败，请稍后重试';
+            }
+        });
+        
+        // 注册 - 用户名检测
+        registerForm.username.addEventListener('blur', async () => {
+            const username = registerForm.username.value.trim();
+            if (!username) return;
+            
+            try {
+                const res = await fetch(`/api/check-username?username=${encodeURIComponent(username)}`);
+                const data = await res.json();
+                
+                const errorEl = document.getElementById('usernameError');
+                const successEl = document.getElementById('usernameSuccess');
+                
+                if (data.exists) {
+                    errorEl.textContent = '用户名已存在';
+                    successEl.textContent = '';
+                } else {
+                    errorEl.textContent = '';
+                    successEl.textContent = '用户名可用 ✓';
+                }
+            } catch (e) {
+                console.error('检查用户名失败:', e);
+            }
+        });
+        
+        // 注册
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(registerForm);
+            const username = formData.get('username').trim();
+            const nickname = formData.get('nickname').trim();
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            
+            document.getElementById('usernameError').textContent = '';
+            document.getElementById('usernameSuccess').textContent = '';
+            document.getElementById('registerError').textContent = '';
+            
+            if (password !== confirmPassword) {
+                document.getElementById('registerError').textContent = '两次密码输入不一致';
+                return;
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('registerError').textContent = '密码长度至少6位';
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, nickname, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    showMainPage();
+                } else {
+                    document.getElementById('registerError').textContent = data.message;
+                }
+            } catch (e) {
+                document.getElementById('registerError').textContent = '注册失败，请稍后重试';
+            }
+        });
+        
+        // 退出登录
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+            } catch (e) {}
+            currentUser = null;
+            currentChatUser = null;
+            location.reload();
+        });
+        
+        // 搜索用户
+        document.getElementById('userSearch').addEventListener('input', (e) => {
+            loadUsers(e.target.value.trim());
+        });
+        
+        // 发送消息事件
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        // 初始化
+        checkAuth();
+    </script>
+</body>
+</html>
